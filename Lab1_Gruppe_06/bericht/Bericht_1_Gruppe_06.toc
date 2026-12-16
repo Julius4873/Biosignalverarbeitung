@@ -1,0 +1,12 @@
+\babel@toc {ngerman}{}\relax 
+\contentsline {section}{Abbildungsverzeichnis}{2}{}%
+\contentsline {section}{Formelverzeichnis}{2}{}%
+\contentsline {section}{\numberline {1}Messsystem (Aufgabe 1)}{3}{}%
+\contentsline {section}{\numberline {2}Temperatur und Sensoreinheiten (Aufgaben 2--3)}{4}{}%
+\contentsline {section}{\numberline {3}Bewegungsaufnahme mit kleinem Messbereich (Aufgabe 4)}{5}{}%
+\contentsline {section}{\numberline {4}Messbereich und Datenrate anpassen (Aufgabe 5)}{6}{}%
+\contentsline {section}{\numberline {5}Sechs Orientierungen (Aufgabe 6)}{6}{}%
+\contentsline {section}{\numberline {6}Filtervergleich (Aufgabe 7)}{8}{}%
+\contentsline {section}{\numberline {7}Abtastfrequenz und Streuung (Aufgabe 8)}{9}{}%
+\contentsline {section}{\numberline {8}Mobile Messung und Reproduzierbarkeit (Aufgaben 9)}{10}{}%
+\contentsline {section}{\numberline {9}Anmerkungen}{10}{}%
