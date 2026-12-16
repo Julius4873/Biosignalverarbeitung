@@ -1,0 +1,28 @@
+{
+  "n": 15,
+  "anzahl_geschlecht": {
+    "m": 11,
+    "w": 4
+  },
+  "gesamt_hr_mittel": 74.48,
+  "gesamt_hr_median": 72.4,
+  "gesamt_hrv_mittel": 78.42933333333333,
+  "gesamt_hrv_median": 80.0,
+  "hr_min": 54.52,
+  "hr_max": 100.2,
+  "hrv_min": 33.7,
+  "hrv_max": 143.07,
+  "andere_n": 14,
+  "andere_hr_unter_jannis": 8,
+  "andere_hrv_unter_jannis": 12,
+  "geschlecht_mittel": {
+    "m": {
+      "hr_bpm": 75.98454545454545,
+      "hrv_ms": 79.99272727272727
+    },
+    "w": {
+      "hr_bpm": 70.3425,
+      "hrv_ms": 74.13
+    }
+  }
+}

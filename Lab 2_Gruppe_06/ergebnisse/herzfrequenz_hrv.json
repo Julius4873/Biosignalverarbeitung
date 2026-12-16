@@ -1,0 +1,28 @@
+[
+  {
+    "Aufnahme": "10min_ruhe",
+    "Person": "Jannis Hammerer",
+    "Geschlecht": "m",
+    "Dauer_s": 598.7811839999999,
+    "R_Zacken": 746,
+    "RR_Intervalle": 745,
+    "Herzfrequenz_Mittel_bpm": 76.144778402754,
+    "SD_Herzfrequenz_bpm": 10.414011582344163,
+    "HRV_SD_RR_ms": 107.23551064647148,
+    "RMSSD_ms_zusaetzlich": 61.915084256194405,
+    "60_durch_mittleres_RR_bpm": 74.7756079357295
+  },
+  {
+    "Aufnahme": "5min_ruhe",
+    "Person": "Jannis Hammerer",
+    "Geschlecht": "m",
+    "Dauer_s": 298.58099999999996,
+    "R_Zacken": 615,
+    "RR_Intervalle": 614,
+    "Herzfrequenz_Mittel_bpm": 123.85573557393725,
+    "SD_Herzfrequenz_bpm": 6.055975752158557,
+    "HRV_SD_RR_ms": 22.84830545950544,
+    "RMSSD_ms_zusaetzlich": 2.849145736141496,
+    "60_durch_mittleres_RR_bpm": 123.57116645948483
+  }
+]

@@ -1,0 +1,33 @@
+{
+  "person": "Jannis",
+  "geschlecht": "maennlich",
+  "gruppe": "B6",
+  "quelle": "10min_ruhe.csv",
+  "dauer_s": 598.7811839999999,
+  "messpunkte": 3088992,
+  "abtastrate_effektiv_hz": 5158.797708646771,
+  "filter": "Butterworth Tiefpass 4. Ordnung, 40 Hz, sosfiltfilt",
+  "r_zacken": 746,
+  "rr_intervalle": 745,
+  "mittlere_herzfrequenz_bpm": 76.144778402754,
+  "hrv_std_herzfrequenz_bpm_ddof0": 10.414011582344163,
+  "std_rr_ms_ddof0": 107.23551064647148,
+  "60_durch_mittleres_rr_bpm": 74.7756079357295,
+  "rr_min_s": 0.5619599999999991,
+  "rr_max_s": 1.133023999999999,
+  "schwellenpruefung": {
+    "20": {
+      "anzahl": 747,
+      "gleiche_indizes": false
+    },
+    "30": {
+      "anzahl": 746,
+      "gleiche_indizes": true
+    },
+    "40": {
+      "anzahl": 746,
+      "gleiche_indizes": true
+    }
+  },
+  "hinweis": "Keine weitere Glaettung der Herzfrequenz; keine RR-Intervalle entfernt. Einheit der Klassentabelle vor Eintragung pruefen."
+}

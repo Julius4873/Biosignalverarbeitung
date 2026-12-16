@@ -1,0 +1,13 @@
+{
+  "person": "Jannis Hammerer",
+  "datei": "5min_ruhe.csv",
+  "haltung": "liegend nach Sport",
+  "dauer_s": 298.58099999999996,
+  "mittel_erste_30s_bpm": 135.71534010959078,
+  "mittel_letzte_30s_bpm": 118.73076537402112,
+  "minimum_bpm": 114.72450821426497,
+  "vor_sport_mittel_bpm": 76.144778402754,
+  "pause_vor_aufnahme_s": null,
+  "rueckkehr_innerhalb_plusminus5bpm": false,
+  "einschraenkung": "Andere Haltung und unbekannte Pause; Zeit bis Erholung ab Belastungsstopp nicht gesichert."
+}

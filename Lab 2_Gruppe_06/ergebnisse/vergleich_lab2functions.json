@@ -1,0 +1,23 @@
+{
+  "10min_ruhe": {
+    "r_zacken_vorgegebene_funktionen": 745,
+    "r_zacken_hauptverfahren": 746,
+    "anteil_innerhalb_30ms": 1.0,
+    "ableitungsschwelle": 2.076537048372586,
+    "hinweis": "Vorgegebene relative Distanzschwelle ist kein fester physiologischer Mindestabstand."
+  },
+  "5min_ruhe": {
+    "r_zacken_vorgegebene_funktionen": 614,
+    "r_zacken_hauptverfahren": 615,
+    "anteil_innerhalb_30ms": 1.0,
+    "ableitungsschwelle": 2.0337527022032194,
+    "hinweis": "Vorgegebene relative Distanzschwelle ist kein fester physiologischer Mindestabstand."
+  },
+  "belastung": {
+    "r_zacken_vorgegebene_funktionen": 755,
+    "r_zacken_hauptverfahren": 752,
+    "anteil_innerhalb_30ms": 0.9894039735099338,
+    "ableitungsschwelle": 2.2912828812708574,
+    "hinweis": "Vorgegebene relative Distanzschwelle ist kein fester physiologischer Mindestabstand."
+  }
+}

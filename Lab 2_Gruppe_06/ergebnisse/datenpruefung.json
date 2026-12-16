@@ -1,0 +1,65 @@
+[
+  {
+    "datei": "10min_ruhe.csv",
+    "n": 3088992,
+    "dauer_s": 598.7811839999999,
+    "fs_eff_hz": 5158.797708646771,
+    "dt_min_ms": 0.19199999996999395,
+    "dt_max_ms": 0.2040000000533837,
+    "wn_40hz": 0.015507489248107227,
+    "r_zacken": 746,
+    "rr_min_s": 0.5619599999999991,
+    "rr_max_s": 1.133023999999999,
+    "ausgewertet_bis_s": 598.7811839999999,
+    "primaere_schwelle_adc": 30,
+    "schwellenvergleich": {
+      "20": 747,
+      "30": 746,
+      "40": 746
+    },
+    "signalfilter": "Tiefpass 40 Hz, Ordnung 4, zero phase",
+    "sha256": "ec77bfd9c19e2f99452784c82d5de147d8e5ff8e05fe6b1478bb74f618b190d6"
+  },
+  {
+    "datei": "5min_ruhe.csv",
+    "n": 1540320,
+    "dauer_s": 298.58099999999996,
+    "fs_eff_hz": 5158.797780166857,
+    "dt_min_ms": 0.19199999996999395,
+    "dt_max_ms": 0.2040000000533837,
+    "wn_40hz": 0.015507489033115865,
+    "r_zacken": 615,
+    "rr_min_s": 0.41870399999999997,
+    "rr_max_s": 0.5229920000000448,
+    "ausgewertet_bis_s": 298.58099999999996,
+    "primaere_schwelle_adc": 15,
+    "schwellenvergleich": {
+      "10": 615,
+      "15": 615,
+      "20": 615
+    },
+    "signalfilter": "Tiefpass 40 Hz, Ordnung 4, zero phase; Hochpass 0.5 Hz, Ordnung 2",
+    "sha256": "abdaf69a2c39f253fdcd18848e9377fc814b7d775f9cbc0e213c80d37e8caf7e"
+  },
+  {
+    "datei": "belastung.csv",
+    "n": 1848160,
+    "dauer_s": 358.253816,
+    "fs_eff_hz": 5158.797806078359,
+    "dt_min_ms": 0.19199999996999395,
+    "dt_max_ms": 0.2040000000533837,
+    "wn_40hz": 0.015507488955225171,
+    "r_zacken": 752,
+    "rr_min_s": 0.3140240000000176,
+    "rr_max_s": 1.0421039999999948,
+    "ausgewertet_bis_s": 329.99994399999997,
+    "primaere_schwelle_adc": 15,
+    "schwellenvergleich": {
+      "10": 754,
+      "15": 752,
+      "20": 745
+    },
+    "signalfilter": "Tiefpass 40 Hz, Ordnung 4, zero phase; Hochpass 0.5 Hz, Ordnung 2",
+    "sha256": "abf55feee493c2f14b71af306784f6ec44bb02a069b66d1547be88cba970f36d"
+  }
+]

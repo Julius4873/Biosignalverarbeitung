@@ -1,0 +1,16 @@
+{
+  "zip": "Lab2_Gruppe_B6_Arbeitsstand.zip",
+  "notebook_aus_zip_fehlerfrei": true,
+  "codezellen": 14,
+  "rohdaten_unveraendert": true,
+  "berichtsgenerator_ohne_lab1_abhaengigkeit": true,
+  "bericht_latex_aus_zip_identisch": true,
+  "energie_kcal_reproduziert": 60.77547195414409,
+  "bericht_nach_layoutkorrektur_isoliert_geprueft": true,
+  "pdf_physische_seiten": 9,
+  "onlinequellen_mit_abrufdatum": 12,
+  "nummerierte_tabellen": 3,
+  "gruppe": "B6",
+  "quellenverweise_aufgeloest": true,
+  "rohdaten_und_rechenkern_seit_zip_test_unveraendert": true
+}
