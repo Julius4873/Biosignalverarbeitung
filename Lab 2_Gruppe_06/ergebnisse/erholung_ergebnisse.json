@@ -7,7 +7,11 @@
   "mittel_letzte_30s_bpm": 118.73076537402112,
   "minimum_bpm": 114.72450821426497,
   "vor_sport_mittel_bpm": 76.144778402754,
-  "pause_vor_aufnahme_s": null,
+  "pause_vor_aufnahme_s": 10,
   "rueckkehr_innerhalb_plusminus5bpm": false,
-  "einschraenkung": "Andere Haltung und unbekannte Pause; Zeit bis Erholung ab Belastungsstopp nicht gesichert."
+  "einschraenkung": "Andere Haltung; Pause von ca. 10 s ist eine ungefähre Protokollangabe, keine exakte Synchronisation.",
+  "ende_der_nachaufnahme_nach_stopp_ca_s": 308.58099999999996,
+  "beginn_nachaufnahme_auf_belastungszeitachse_ca_s": 310.0,
+  "ergometer_vor_treten_mittel_bpm": 89.33347772225672,
+  "rueckkehr_zum_ergometerbereich_plusminus5bpm": false
 }

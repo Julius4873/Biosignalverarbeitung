@@ -150,7 +150,8 @@ def filter_plot(rec, folder):
     axes[0].plot(rec.time[ix], rec.raw[ix], alpha=.55, lw=.7, label="Rohdaten")
     for cutoff, color in [(30,GREEN),(45,ORANGE)]:
         candidate = signal.sosfiltfilt(signal.butter(4,cutoff,fs=rec.fs,output="sos"),rec.raw)
-        axes[0].plot(rec.time[ix],candidate[ix],lw=.6,alpha=.7,color=color,label=f"{cutoff} Hz")
+        axes[0].plot(rec.time[ix],candidate[ix],lw=.8,alpha=.8,color=color,
+                     ls='--' if cutoff==30 else ':',label=f"{cutoff} Hz")
     axes[0].plot(rec.time[ix], rec.filtered[ix], lw=.9, label="40 Hz")
     axes[0].set(xlabel="Zeit (s)", ylabel="ADC-Counts")
     axes[0].legend(fontsize=9, ncol=2)
@@ -204,29 +205,33 @@ def ecg_plots(rest, additional, config, folder):
     return fig, fig2
 
 
-def class_data(path, cohort="WS26"):
+def class_data(path, cohort="alle"):
     data = pd.read_csv(path, dtype=str).rename(columns={
         "Herzfrequenz [bpm]":"hr_bpm", "Herzfrequenzvariabilitaet [ms]":"hrv_ms",
         "Geschlecht m/w/d":"geschlecht"})
     for col in ("hr_bpm", "hrv_ms"):
         data[col] = pd.to_numeric(data[col].str.replace(",", ".", regex=False), errors="coerce")
     data["geschlecht"] = data.geschlecht.str.strip().str.lower()
-    current = data[data.Name.str.startswith(cohort, na=False)].copy()
+    current = data.copy() if cohort == "alle" else data[data.Name.str.startswith(cohort, na=False)].copy()
     if current.empty or current[["hr_bpm","hrv_ms"]].isna().any().any():
         raise ValueError("Klassendaten unvollstaendig: bitte pruefen.")
     if (current[["hr_bpm","hrv_ms"]] <= 0).any().any():
         raise ValueError("Nichtpositive Werte in Klassentabelle.")
+    if current.Name.isna().any() or current.Name.duplicated().any():
+        raise ValueError("Fehlende oder doppelte Personenkennung in Klassentabelle.")
+    if not current.geschlecht.isin(['m','w','d']).all():
+        raise ValueError("Unbekannte Geschlechtskennung; keine Zeile still auslassen.")
     return data, current
 
 
-def class_plots(data, own_hr, own_hrv, folder, prefix="aufgabe7", cohort="WS26"):
+def class_plots(data, own_hr, own_hrv, folder, prefix="aufgabe7", cohort="alle", group="6"):
     figures = []
     for col, value, xlabel, bins, name in [
             ("hr_bpm", own_hr, "Mittlere Herzfrequenz (bpm)", np.arange(45, 111, 5), "herzfrequenz"),
             ("hrv_ms", own_hrv, "HRV: Standardabweichung RR (ms)", np.arange(20, 161, 15), "hrv")]:
         fig, ax = plt.subplots(figsize=(6.0, 2.1))
         if prefix == "aufgabe7":
-            step = 5 if col == "hr_bpm" else 15
+            step = 5 if col == "hr_bpm" else 50
             lo = step*np.floor(min(data[col].min(),value)/step)
             hi = step*np.ceil(max(data[col].max(),value)/step)
             bins = np.arange(lo, hi+step, step)
@@ -235,9 +240,10 @@ def class_plots(data, own_hr, own_hrv, folder, prefix="aufgabe7", cohort="WS26")
         for sex, color, label in [("m", BLUE, "männlich"), ("w", ORANGE, "weiblich"), ("d", GREEN, "divers")]:
             values = data.loc[data.geschlecht==sex,col].dropna()
             if len(values):
-                ax.hist(values, bins=bins, color=color, alpha=.55, edgecolor="white",
+                ax.hist(values, bins=bins, color=color, alpha=.45, edgecolor=color,
+                        linewidth=.6,hatch={'m':'//','w':'..','d':'xx'}[sex],
                         label=f"{label} (n={len(values)})")
-        ax.axvline(value, color="#242424", ls="--", label=f"Gruppe B6 / Jannis: {value:.1f}")
+        ax.axvline(value, color="#242424", ls="--", label=f"Gruppe {group} / Jannis: {value:.1f}")
         ax.set(xlabel=xlabel, ylabel="Anzahl Personen")
         ax.yaxis.get_major_locator().set_params(integer=True)
         ax.legend(fontsize=9)
@@ -247,13 +253,54 @@ def class_plots(data, own_hr, own_hrv, folder, prefix="aufgabe7", cohort="WS26")
     return figures
 
 
-def plot_hr(rec, config, folder, task, window=None):
+def class_overview(data, folder):
+    """Kompakte Tabelle der gesamten gewählten Stichprobe; keine Ausreißerentfernung."""
+    rows=[]
+    for label, subset in [('Männlich',data[data.geschlecht=='m']),
+                          ('Weiblich',data[data.geschlecht=='w']),
+                          ('Divers',data[data.geschlecht=='d']),('Gesamt',data)]:
+        if subset.empty:
+            continue
+        rows.append({'Gruppe':label,'n':len(subset),'HR_Mittel_bpm':subset.hr_bpm.mean(),
+                     'HR_Median_bpm':subset.hr_bpm.median(),'HRV_Mittel_ms':subset.hrv_ms.mean(),
+                     'HRV_Median_ms':subset.hrv_ms.median()})
+    frame=pd.DataFrame(rows)
+    frame.to_csv(Path(folder)/'aufgabe7_klassenuebersicht.csv',index=False)
+    shown=[[r['Gruppe'],str(r['n'])]+[f"{r[c]:.1f}".replace('.',',') for c in
+            ['HR_Mittel_bpm','HR_Median_bpm','HRV_Mittel_ms','HRV_Median_ms']] for r in rows]
+    fig,ax=plt.subplots(figsize=(8.5,2.1))
+    ax.axis('off')
+    table=ax.table(cellText=shown,colLabels=['Gruppe','n','HR Mittel\n(bpm)',
+         'HR Median\n(bpm)','HRV Mittel\n(ms)','HRV Median\n(ms)'],cellLoc='center',loc='center')
+    table.auto_set_font_size(False)
+    table.set_fontsize(11)
+    table.scale(1,1.8)
+    for (row,col),cell in table.get_celld().items():
+        cell.set_edgecolor('white')
+        if row==0:
+            cell.set_height(cell.get_height()*1.6)
+            cell.set_facecolor(BLUE)
+            cell.set_text_props(color='white',weight='bold')
+        else:
+            cell.set_facecolor('#edf2f7' if row%2 else '#f7f9fb')
+            if row==len(rows):
+                cell.set_text_props(weight='bold')
+    fig.tight_layout()
+    savefig(fig,folder,'aufgabe7_klassenuebersicht')
+    return frame
+
+
+def plot_hr(rec, config, folder, task, window=None, recovery=None):
     fig, ax = plt.subplots(figsize=(6.6, 2.2))
     if task == 10:
         stop = config["belastung_stop_s"]
         window = (max(0, stop-60), stop+180) if stop is not None else (max(0,rec.time[-1]-240),rec.time[-1])
     ax.plot(rec.hr_time, rec.hr, color="#a6aeb8", lw=.6, label="60 / RR, ungeglättet")
     ax.plot(rec.hr_grid, rec.hr_smooth, color=BLUE, lw=1.6, label="Tiefpass 0,1 Hz, zero phase")
+    if recovery is not None and config.get("pause_vor_liegeaufnahme_s") is not None:
+        shift=config["belastung_stop_s"]+config["pause_vor_liegeaufnahme_s"]
+        ax.plot(shift+recovery.hr_grid,recovery.hr_smooth,color=GREEN,lw=1.5,ls='--',
+                label="Liegeaufnahme (ca. +10 s)")
     for key, label, color in [("belastung_start_s", "Beginn Treten", GREEN),
                                ("belastung_stop_s", "Ende Treten", ORANGE)]:
         value = config[key]
@@ -262,10 +309,13 @@ def plot_hr(rec, config, folder, task, window=None):
     if window:
         ax.set_xlim(*window)
     else:
-        ax.set_xlim(0,rec.time[-1])
+        end=rec.time[-1]
+        if recovery is not None and config.get("pause_vor_liegeaufnahme_s") is not None:
+            end=max(end,config["belastung_stop_s"]+config["pause_vor_liegeaufnahme_s"]+recovery.time[-1])
+        ax.set_xlim(0,end)
     if window is None or rec.audit["ausgewertet_bis_s"] < window[1]:
-        ax.axvspan(rec.audit["ausgewertet_bis_s"], window[1] if window else rec.time[-1], color=ORANGE, alpha=.13,
-                   label="Ab 330 s: kein auswertbares EKG")
+        ax.axvspan(rec.audit["ausgewertet_bis_s"], window[1] if window else ax.get_xlim()[1], color=ORANGE, alpha=.13,
+                   label="Ergometerdatei: ab 330 s unbrauchbar" if recovery is not None else "Ab 330 s: kein auswertbares EKG")
     ax.set(xlabel="Zeit seit Aufnahmebeginn (s)", ylabel="Herzfrequenz (bpm)")
     if task==10 and config["belastung_stop_s"] is None:
         ax.text(.02,.04,"Endzeit des Tretens unbekannt; keine gesicherte Erholungsphase", transform=ax.transAxes, fontsize=8)
@@ -284,7 +334,7 @@ def quality_plot(rec, folder):
     return savefig(fig,folder,"signalqualitaet_belastung")
 
 
-def recovery_analysis(rec, baseline, config, folder):
+def recovery_analysis(rec, baseline, config, folder, ergometer_baseline=None):
     """Separate Nachbelastungsdatei; keine erfundene globale Zeitachse."""
     t,hr=rec.hr_time,rec.hr
     result={"person":config["ruhe_5min_person"],"datei":"5min_ruhe.csv",
@@ -294,12 +344,22 @@ def recovery_analysis(rec, baseline, config, folder):
             "minimum_bpm":float(hr.min()),"vor_sport_mittel_bpm":float(baseline),
             "pause_vor_aufnahme_s":config.get("pause_vor_liegeaufnahme_s"),
             "rueckkehr_innerhalb_plusminus5bpm":bool(np.any(abs(rec.hr_smooth-baseline)<=5)),
-            "einschraenkung":"Andere Haltung und unbekannte Pause; Zeit bis Erholung ab Belastungsstopp nicht gesichert."}
+            "einschraenkung":"Andere Haltung; Pause von ca. 10 s ist eine ungefähre Protokollangabe, keine exakte Synchronisation."}
+    pause=config.get("pause_vor_liegeaufnahme_s")
+    if pause is not None:
+        result['ende_der_nachaufnahme_nach_stopp_ca_s']=float(pause+rec.time[-1])
+        result['beginn_nachaufnahme_auf_belastungszeitachse_ca_s']=float(config['belastung_stop_s']+pause)
+    if ergometer_baseline is not None:
+        result['ergometer_vor_treten_mittel_bpm']=float(ergometer_baseline)
+        result['rueckkehr_zum_ergometerbereich_plusminus5bpm']=bool(np.any(abs(rec.hr_smooth-ergometer_baseline)<=5))
     fig,ax=plt.subplots(figsize=(6.6,2.2))
-    ax.plot(t,hr,color="#a6aeb8",lw=.6,label="60 / RR, ungeglättet")
-    ax.plot(rec.hr_grid,rec.hr_smooth,color=BLUE,lw=1.5,label="geglättete Herzfrequenz")
+    shift=0 if pause is None else pause
+    ax.plot(t+shift,hr,color="#a6aeb8",lw=.6)
+    ax.plot(rec.hr_grid+shift,rec.hr_smooth,color=BLUE,lw=1.5,label="geglättete Herzfrequenz")
     ax.axhline(baseline,color=GREEN,ls="--",label=f"vor Sport, sitzend: {baseline:.1f} bpm")
-    ax.set(xlim=(0,240),xlabel="Zeit seit Beginn der separaten Liegeaufnahme (s)",
+    if ergometer_baseline is not None:
+        ax.axhline(ergometer_baseline,color=ORANGE,ls=":",label=f"Ergometer vor Treten: {ergometer_baseline:.1f} bpm")
+    ax.set(xlim=(0,240),xlabel="Zeit seit Belastungsende (s; Beginn ca. +10 s)" if pause is not None else "Zeit seit Beginn der Liegeaufnahme (s)",
            ylabel="Herzfrequenz (bpm)")
     ax.set_ylim(min(baseline,float(hr.min()))-5,max(float(hr.max()),baseline)+18)
     ax.legend(fontsize=9,loc="upper right")
@@ -405,6 +465,71 @@ def energy_analysis(rec, config, folder):
     savefig(fig,folder,"aufgabe11_energie")
     pd.DataFrame({"zeit_s":t,"herzfrequenz_bpm":rec.hr_smooth,"energie_kcal_min":rate}).to_csv(
         Path(folder)/"energie_zeitreihe.csv",index=False)
+    return result,fig
+
+
+def combined_energy_analysis(rec, recovery, config, folder):
+    """Modellenergie beider Aufnahmen, mit protokollbasiertem Quellenvorrang.
+
+    Die Liegeaufnahme beginnt ungefaehr zehn Sekunden nach Stopp. Ab ihrem
+    zugeordneten Beginn erhaelt sie Vorrang; die rechnerische Ueberlappung wird
+    niemals doppelt gezaehlt. Rand-/Uebergangsluecken werden nicht extrapoliert.
+    Ein alternatives Vorrangszenario dokumentiert die Synchronisationsgrenze.
+    """
+    pause=config.get('pause_vor_liegeaufnahme_s')
+    if pause is None:
+        raise ValueError('Für gemeinsame Modellenergie fehlt die zeitliche Zuordnung.')
+    shift=config['belastung_stop_s']+pause
+    m,sex=config['masse_kg'],config['belastung_geschlecht']
+    t1=rec.hr_grid
+    t2=recovery.hr_grid+shift
+    e1=energy_rate(rec.hr_smooth,m,sex,(t1>=config['belastung_start_s'])&(t1<config['belastung_stop_s']))
+    e2=energy_rate(recovery.hr_smooth,m,sex,np.zeros(len(t2),dtype=bool))
+    if np.any(e1<0) or np.any(e2<0):
+        raise ValueError('Negative Modellrate: Parameter/Modell prüfen.')
+    keep1=t1<=shift
+    # Strikte Nichtueberlappung und Integration je Segment, keine Bruecke.
+    left=pd.DataFrame({'segment':'ergometer','zeit_s':t1[keep1],
+                       'herzfrequenz_bpm':rec.hr_smooth[keep1],'energie_kcal_min':e1[keep1]})
+    right=pd.DataFrame({'segment':'liegend','zeit_s':t2,'herzfrequenz_bpm':recovery.hr_smooth,
+                        'energie_kcal_min':e2})
+    if left.zeit_s.iloc[-1]>=right.zeit_s.iloc[0]:
+        raise ValueError('Ueberlappende Integrationssegmente.')
+    def integral(frame):
+        return float(np.trapezoid(frame.energie_kcal_min,frame.zeit_s/60))
+    kcal=integral(left)+integral(right)
+    # Gegenprobe: Ergometerdaten bis 329 s bevorzugen, Liegedaten erst danach.
+    other=recovery.hr_grid+shift>t1[-1]
+    alternative=float(np.trapezoid(e1,t1/60)+np.trapezoid(e2[other],t2[other]/60))
+    covered=float(left.zeit_s.iloc[-1]-left.zeit_s.iloc[0]+right.zeit_s.iloc[-1]-right.zeit_s.iloc[0])
+    result={'status':'zugeordnete_aufnahmesegmente','beginn_s':float(left.zeit_s.iloc[0]),
+            'ende_s':float(right.zeit_s.iloc[-1]),'dauer_integrierte_segmente_s':covered,
+            'aufnahmeende_protokoll_ca_s':float(shift+recovery.time[-1]),
+            'uebergangsluecke_s':float(right.zeit_s.iloc[0]-left.zeit_s.iloc[-1]),
+            'liegebeginn_protokoll_ca_s':float(shift),'pause_geschaetzt_s':pause,
+            'ueberlappung_rohzeitachsen_ca_s':float(max(0,rec.audit['ausgewertet_bis_s']-shift)),
+            'regel':'Liegeaufnahme hat ab ca. 310 s Vorrang; getrennte Integration ohne Überlappung und ohne Extrapolation.',
+            'kcal':kcal,'cal':kcal*1000,'joule':kcal*4184,
+            'ritter_sport_100g_tafeln':kcal/config['ritter_sport_kcal_pro_tafel'],
+            'bier_0_5l':kcal/(5*config['bier_kcal_pro_100ml']),
+            'ergometer_urspruengliche_teilenergie_kcal':float(np.trapezoid(e1,t1/60)),
+            'alternativ_ergometer_vorrang_kcal':alternative,
+            'abweichung_quellenvorrang_kcal':alternative-kcal,
+            'vollstaendiges_experiment':False,'originalpaper_geprueft':config['hiilloskorpi_original_geprueft'],
+            'hinweis':'Gesamtschätzung der auswertbaren erfassten Segmente; ungefähre Synchronisation, kleine Randlücken und Haltungswechsel bleiben.'}
+    result['ruheenergie_mifflin_kcal_tag']=10*m+6.25*config['groesse_cm']-5*config['alter_jahre']+(5 if sex=='m' else -161)
+    result['tagesbedarf_nutzer_kcal']=[config['tagesbedarf_nutzer_min_kcal'],config['tagesbedarf_nutzer_max_kcal']]
+    result['anteil_tagesbedarf_nutzer_prozent']=[100*kcal/config['tagesbedarf_nutzer_max_kcal'],100*kcal/config['tagesbedarf_nutzer_min_kcal']]
+    pd.concat([left,right],ignore_index=True).to_csv(Path(folder)/'energie_zeitreihe_gesamt.csv',index=False)
+    fig,ax=plt.subplots(figsize=(6.6,2.0))
+    ax.plot(left.zeit_s,left.energie_kcal_min,color=BLUE,label='Ergometersegment')
+    ax.plot(right.zeit_s,right.energie_kcal_min,color=GREEN,ls='--',label='Liegesegment (ca. +10 s)')
+    for when,label in [(config['belastung_start_s'],'Beginn Treten'),(config['belastung_stop_s'],'Ende Treten')]:
+        ax.axvline(when,color=ORANGE,ls='--',label=label)
+    ax.set(xlabel='Zeit seit Versuchsbeginn (s; nach Stopp ungefähr)',ylabel='Modellverbrauch (kcal/min)')
+    ax.legend(fontsize=9,ncol=2)
+    fig.tight_layout()
+    savefig(fig,folder,'aufgabe11_energie')
     return result,fig
 
 

@@ -1,20 +1,23 @@
 """Erstellt das lesbare MainCode2-Notebook; Ausfuehrung getrennt via nbclient."""
 from pathlib import Path
+import json
 import nbformat as nbf
 
 root=Path(__file__).resolve().parent
+group=json.loads((root/'versuchsangaben.json').read_text(encoding='utf-8'))['gruppe']
 cells=[]
 def md(text): cells.append(nbf.v4.new_markdown_cell(text))
 def code(text): cells.append(nbf.v4.new_code_cell(text))
 
-md("""# Labor 2 – Elektrokardiografie – Gruppe B6
+md(f"""# Labor 2 – Elektrokardiografie – Gruppe {group}
 Julius Weber, Jannis Hammerer, Matthias Winter
 
 Dieses Notebook bearbeitet die Aufgaben 1–13. Es arbeitet offline mit den
 beiliegenden Rohdaten und dem heruntergeladenen Stand der Klassentabelle.
 **Nicht bestätigte Versuchsangaben stehen in `versuchsangaben.json` auf `null`.**
 Entsprechende Ergebnisse werden ausdrücklich als offen markiert. Fehlende
-Erholungssignale werden nicht aus anderen Aufnahmen zusammengesetzt.
+Aufnahmen werden bei ungefährer Zeitzuordnung getrennt dargestellt;
+fehlende Signalabschnitte werden nicht künstlich ergänzt.
 
 Ausführung: Ordner als Arbeitsverzeichnis, Python mit `requirements.txt`,
 anschließend **Alle Zellen ausführen**. Rohdaten werden nicht überschrieben.
@@ -71,11 +74,15 @@ md("""## Aufgabe 2 – Akku, Netzteil und Gehäusekontakt
 Netzteil und Netzkopplung können Gleichtaktstörungen, unter anderem bei 50 Hz,
 verursachen. Elektrodenimpedanz-Unterschiede können diese in ein Differenzsignal
 umsetzen. Berühren des Gehäuses kann Körperkopplung, Bezugspotential und
-Störamplitude verändern; die Richtung hängt von Erdung und Aufbau ab.
-Das ist eine technische Erklärung, **keine nachträglich erfundene Beobachtung**.
+Störamplitude verändern. Ein verändertes Bezugspotential kann die Netzeinkopplung
+verringern; bei der Gruppe war diese Verbesserung beim Gehäusekontakt jedoch
+nicht eindeutig erkennbar. Qualitative Beobachtung und theoretische Erklärung
+werden getrennt; es wurde kein statistischer Signifikanztest durchgeführt.
 """)
 code("""display(Markdown('**Tatsächliche Beobachtung:** ' +
     (CONFIG['beobachtung_akku_netzteil_gehaeuse'] or 'Noch nicht mitgeteilt.')))
+display(Markdown('**Ohne Ladekabel:** ' +
+    (CONFIG.get('beobachtung_ohne_ladekabel') or 'Beobachtung noch zu ergänzen.')))
 """)
 md("""## Filterwahl und Aufgabe 3 – Ruhe-EKG, P-Welle, QRS und T-Welle
 Butterworth-Tiefpass vierter Ordnung mit 40 Hz und Vorwärts-/Rückwärtsfilterung.
@@ -153,23 +160,30 @@ statistik.to_csv(OUT/'herzfrequenz_hrv.csv',index=False)
 lab.dump_json(OUT/'herzfrequenz_hrv.json',statistik.to_dict(orient='records'))
 """)
 md("""## Aufgabe 7 – Klassendaten und Vergleich
-Quelle: beigefügter CSV-Download der HeartRateData-Tabelle. Komma- und
-Punktdezimalzahlen werden numerisch gelesen. WS26 ist die aktuelle Klasse;
-WS25 wird nicht still mit dem aktuellen Jahrgang vermischt. Alle vollständigen
-WS26-Zeilen werden verwendet; es findet keine Ausreißerentfernung statt.
+Quelle: beigefügter CSV-Download der HeartRateData-Tabelle, Stand 16.12.2026.
+Nach aktueller Gruppenentscheidung werden **sämtliche Einträge beider Jahrgänge**
+verwendet, ohne Semesterfilter. Der erneut heruntergeladene Stand enthält 46
+Datensätze plus Kopfzeile (47 Tabellenzeilen), davon 27 männlich und 19 weiblich.
+Eine endgültig vollständige Liste wird nicht behauptet. Komma- und Punktdezimalzahlen
+werden numerisch gelesen; es findet keine Ausreißerentfernung statt.
+Die Herkunft aus zwei Jahrgängen und stark streuende HRV-Werte begrenzen den Vergleich.
 Die beiden Histogramme haben je Geschlecht identische Klassenränder.
 """)
 code("""alle,klasse = lab.class_data(ROOT/'daten'/'HeartRateData.csv',CONFIG['klasse_jahrgang'])
 klassenstatistik = klasse.groupby('geschlecht')[['hr_bpm','hrv_ms']].agg(['count','mean','std','median','min','max'])
 display(klassenstatistik.round(1))
 klassenstatistik.to_csv(OUT/'klassenstatistik.csv')
-lab.class_plots(klasse,mittlere_HR_bpm,HRV_ms,OUT)
+klasse.to_csv(OUT/'aufgabe7_alle_klassendaten.csv',index=False)
+display(lab.class_overview(klasse,OUT).round(1))
+display(Image(filename=str(OUT/'aufgabe7_klassenuebersicht.png')))
+lab.class_plots(klasse,mittlere_HR_bpm,HRV_ms,OUT,group=CONFIG['gruppe'])
 for name in ['herzfrequenz','hrv']:
     display(Image(filename=str(OUT/f'aufgabe7_{name}.png')))
 eigener_eintrag=klasse.loc[klasse.Name.eq(CONFIG['klasseneintrag'])]
 display(eigener_eintrag)
 andere=klasse.loc[~klasse.Name.eq(CONFIG['klasseneintrag'])]
-klasse_info={'n':len(klasse),'anzahl_geschlecht':klasse.geschlecht.value_counts().to_dict(),
+klasse_info={'n':len(klasse),'semesterfilter':False,'tabellenzeilen_mit_kopf':len(klasse)+1,
+ 'anzahl_geschlecht':klasse.geschlecht.value_counts().to_dict(),
  'gesamt_hr_mittel':float(klasse.hr_bpm.mean()),'gesamt_hr_median':float(klasse.hr_bpm.median()),
  'gesamt_hrv_mittel':float(klasse.hrv_ms.mean()),'gesamt_hrv_median':float(klasse.hrv_ms.median()),
  'hr_min':float(klasse.hr_bpm.min()),'hr_max':float(klasse.hr_bpm.max()),
@@ -179,8 +193,6 @@ klasse_info={'n':len(klasse),'anzahl_geschlecht':klasse.geschlecht.value_counts(
  'geschlecht_mittel':klasse.groupby('geschlecht')[['hr_bpm','hrv_ms']].mean().to_dict(orient='index')}
 display(klasse_info)
 lab.dump_json(OUT/'klasse_vergleich.json',klasse_info)
-# Zusatz: Gesamtbestand mit Vorjahr, separat von der geforderten WS26-Auswertung.
-lab.class_plots(alle,mittlere_HR_bpm,HRV_ms,OUT,prefix='zusatz_ws25_ws26',cohort='WS25 + WS26')
 plt.close('all')
 """)
 md("""### 7a–c – Interpretation
@@ -201,7 +213,7 @@ zweiter Ordnung mit 0,1 Hz, `sosfiltfilt`. Das glättet die Darstellung, veränd
 aber nicht die HRV-Statistik aus Aufgabe 6. Nach dem letzten auswertbaren Schlag
 wird nicht extrapoliert. Die orange Fläche zeigt den verworfenen Endabschnitt.
 """)
-code("""lab.plot_hr(last,CONFIG,OUT,8)
+code("""lab.plot_hr(last,CONFIG,OUT,8,recovery=zweite)
 lab.quality_plot(last,OUT)
 display(Image(filename=str(OUT/'aufgabe8_herzfrequenz.png')))
 display(Image(filename=str(OUT/'signalqualitaet_belastung.png')))
@@ -227,11 +239,11 @@ plt.close('all')
 """)
 md("""## Aufgabe 10 – Erholung
 Die separate Datei `5min_ruhe.csv` ist laut Bestätigung eine Liegeaufnahme
-nach Sport von Jannis. Die ersten vier Minuten werden auf ihrer eigenen Zeitachse
-gezeigt. Der zeitliche Abstand zum Belastungsende ist noch unbekannt; deshalb
-wird die Datei nicht lückenlos angehängt und ihr Beginn nicht als bestätigter
-Stopp des Tretens markiert. Der geforderte Ausschnitt 240–480 s wird mit dem
-bestätigten Stopp bei 300 s und der Datenlücke ab 330 s dargestellt.
+nach Sport von Jannis. Laut ungefährem Protokoll begann sie ca. 10 s nach dem
+Ende des Tretens, auf der Belastungszeitachse also ca. bei 310 s. Die getrennten
+Dateien haben keine gemeinsame Geräteuhr und werden nicht glatt verbunden.
+Der geforderte Ausschnitt 240–480 s zeigt beide Kurven getrennt und den Stopp
+bei 300 s. Die ca. 20 s überlappenden Aufnahmen werden nicht doppelt integriert.
 Der Referenzwert vor Sport stammt
 aus einer sitzenden Messung; der Haltungswechsel ist zu berücksichtigen.
 
@@ -240,11 +252,13 @@ Reaktivierung geprägt; Sympathikusrückgang, Temperatur und Stoffwechsel wirken
 weiter. Ausdauertrainierte Personen zeigen häufig schnellere Erholung,
 abhängig von Intensität, Dauer, Haltung und individueller Fitness.
 """)
-code("""lab.plot_hr(last,CONFIG,OUT,10)
+code("""lab.plot_hr(last,CONFIG,OUT,10,recovery=zweite)
 display(Image(filename=str(OUT/'aufgabe10_herzfrequenz.png')))
-erholung, _ = lab.recovery_analysis(zweite,mittlere_HR_bpm,CONFIG,OUT)
+ergometer_vor_treten_bpm=float(np.mean(last.hr[last.hr_time<CONFIG['belastung_start_s']]))
+erholung, _ = lab.recovery_analysis(zweite,mittlere_HR_bpm,CONFIG,OUT,ergometer_baseline=ergometer_vor_treten_bpm)
 display(Image(filename=str(OUT/'aufgabe10_erholung.png')))
 display(erholung)
+print('Ergometer-Ausgangsphase:',round(ergometer_vor_treten_bpm,1),'bpm; separate Vormessung:',round(mittlere_HR_bpm,1),'bpm')
 print('Bestätigtes Ende des Tretens:',CONFIG['belastung_stop_s'])
 plt.close('all')
 """)
@@ -264,12 +278,18 @@ Das ist eine dokumentierte Modellwahl nach Versuchsphase, keine gemessene
 MET-Klassifikation. Das Modell ist eine populationsbasierte
 Schätzung; es ersetzt keine indirekte Kalorimetrie.
 """)
-code("""energie, _ = lab.energy_analysis(last,CONFIG,OUT)
+code("""energie_ergometer, _ = lab.energy_analysis(last,CONFIG,OUT)
+lab.dump_json(OUT/'energie_ergometer_ergebnisse.json',energie_ergometer)
+energie, _ = lab.combined_energy_analysis(last,zweite,CONFIG,OUT)
 display(energie)
 display(Image(filename=str(OUT/'aufgabe11_energie.png')))
 plt.close('all')
 """)
 md("""## Aufgabe 12 – Energieintegration und Umrechnungen
+Die gemeinsame Modellschätzung integriert Ergometerdaten bis 310 s und
+anschließend die zugeordnete Liegeaufnahme. Diese hat im Überlappungsbereich
+Vorrang. Es wird je Segment integriert: keine Doppelzählung, keine Brücke über
+eine Zeitlücke. Die ursprüngliche Ergometer-Teilenergie bleibt separat gespeichert.
 Integration nur über den auswertbaren Zeitabschnitt. Keine Extrapolation auf
 10 Minuten oder über den Signalverlust hinweg. `1 kcal = 4184 J = 1000 cal`.
 Referenzen: Ritter Sport Alpenmilch 100 g = 547 kcal; Bitburger Premium Pils =
@@ -280,7 +300,16 @@ Der angegebene Tagesbedarf 2500–3000 kcal/Tag dient als bezeichnete Referenzsp
 Aus 2–3 Trainingseinheiten pro Woche allein wird kein genauer PAL abgeleitet.
 """)
 code("""# Explizite numerische Integration im Hauptnotebook, wenn Eingaben vorliegen.
-if energie['status'] == 'nur_auswertbarer_abschnitt':
+if energie['status'] == 'zugeordnete_aufnahmesegmente':
+    energy_series = pd.read_csv(OUT/'energie_zeitreihe_gesamt.csv')
+    E_kcal=sum(float(np.trapezoid(g.energie_kcal_min,g.zeit_s/60))
+               for _,g in energy_series.groupby('segment'))
+    assert np.isclose(E_kcal,energie['kcal'])
+    segments=[g.zeit_s.to_numpy() for _,g in energy_series.groupby('segment')]
+    assert max(segments[0])<min(segments[1]) or max(segments[1])<min(segments[0])
+    print('Modellgesamtenergie der erfassten Segmente:',round(E_kcal,2),'kcal')
+    print('Alternative Quellenpriorität:',round(energie['alternativ_ergometer_vorrang_kcal'],2),'kcal')
+elif energie['status'] == 'nur_auswertbarer_abschnitt':
     energy_series = pd.read_csv(OUT/'energie_zeitreihe.csv')
     E_kcal = float(np.trapezoid(energy_series.energie_kcal_min, energy_series.zeit_s/60))
     assert np.isclose(E_kcal,energie['kcal'])

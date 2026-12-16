@@ -1,0 +1,9 @@
+\babel@toc {ngerman}{}\relax 
+\contentsline {section}{\numberline {1}Messsystem und Störeinflüsse (Aufgaben 1--2)}{1}{}%
+\contentsline {section}{\numberline {2}EKG-Morphologie und Aufnahme (Aufgaben 3--5)}{2}{}%
+\contentsline {section}{\numberline {3}Signalverarbeitung und Kennwerte (Aufgabe 6)}{3}{}%
+\contentsline {section}{\numberline {4}Klassenvergleich (Aufgabe 7)}{4}{}%
+\contentsline {section}{\numberline {5}Belastungsbeginn und Dynamik (Aufgaben 8--9)}{5}{}%
+\contentsline {section}{\numberline {6}Belastungsende und Erholung (Aufgabe 10)}{6}{}%
+\contentsline {section}{\numberline {7}Energieverbrauch (Aufgaben 11--12)}{7}{}%
+\contentsline {section}{\numberline {8}Reproduzierbarkeit und Quellen (Aufgabe 13)}{8}{}%

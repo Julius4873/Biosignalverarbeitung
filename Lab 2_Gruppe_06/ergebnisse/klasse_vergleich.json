@@ -1,28 +1,30 @@
 {
-  "n": 15,
+  "n": 46,
+  "semesterfilter": false,
+  "tabellenzeilen_mit_kopf": 47,
   "anzahl_geschlecht": {
-    "m": 11,
-    "w": 4
+    "m": 27,
+    "w": 19
   },
-  "gesamt_hr_mittel": 74.48,
-  "gesamt_hr_median": 72.4,
-  "gesamt_hrv_mittel": 78.42933333333333,
-  "gesamt_hrv_median": 80.0,
-  "hr_min": 54.52,
+  "gesamt_hr_mittel": 67.5795652173913,
+  "gesamt_hr_median": 67.87,
+  "gesamt_hrv_mittel": 122.50021739130432,
+  "gesamt_hrv_median": 86.245,
+  "hr_min": 42.68,
   "hr_max": 100.2,
-  "hrv_min": 33.7,
-  "hrv_max": 143.07,
-  "andere_n": 14,
-  "andere_hr_unter_jannis": 8,
-  "andere_hrv_unter_jannis": 12,
+  "hrv_min": 0.79,
+  "hrv_max": 655.72,
+  "andere_n": 45,
+  "andere_hr_unter_jannis": 34,
+  "andere_hrv_unter_jannis": 28,
   "geschlecht_mittel": {
     "m": {
-      "hr_bpm": 75.98454545454545,
-      "hrv_ms": 79.99272727272727
+      "hr_bpm": 69.47259259259259,
+      "hrv_ms": 92.93777777777778
     },
     "w": {
-      "hr_bpm": 70.3425,
-      "hrv_ms": 74.13
+      "hr_bpm": 64.88947368421053,
+      "hrv_ms": 164.51
     }
   }
 }

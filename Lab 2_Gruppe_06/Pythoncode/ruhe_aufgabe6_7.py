@@ -48,7 +48,7 @@ def main():
     rr = np.diff(time[peaks])
     hr = 60 / rr
     result = {
-        "person": "Jannis", "geschlecht": "maennlich", "gruppe": "B6",
+        "person": "Jannis", "geschlecht": "maennlich", "gruppe": "6",
         "quelle": "10min_ruhe.csv", "dauer_s": float(time[-1]),
         "messpunkte": len(time), "abtastrate_effektiv_hz": float(fs),
         "filter": "Butterworth Tiefpass 4. Ordnung, 40 Hz, sosfiltfilt",

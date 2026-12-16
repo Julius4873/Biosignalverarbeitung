@@ -8,21 +8,31 @@
 \def\study{Bachelor Medizin-, Gesundheits- und Sporttechnologien}
 \def\term{3.}
 \def\lecturer{Dr. Gerda Strutzenberger, Aitor Morillo}
-\def\group{MGST-BA-25-VZ, Gruppe B6}
+\def\group{MGST-BA-25-VZ, Gruppe 6}
 \def\student{Julius Weber, Jannis Hammerer, Matthias Winter}
 \begin{document}
 \pagestyle{plain}
 \input{deckblatt.tex}
 \normalfont
+\pagenumbering{Roman}
+\begingroup\small
+\setlength{\parskip}{0pt}
+\tableofcontents
+\listoffigures
+\listoftables
+\endgroup
+\clearpage
 \pagenumbering{arabic}
 \section{Messsystem und Störeinflüsse (Aufgaben 1--2)}
-\textbf{Stand dieser Fassung:} Datenbasiert ausgearbeiteter Bericht mit ausdrücklich
-markierten offenen Versuchsangaben. Diese Fassung ist noch nicht abgabefertig.
-Die Rohdaten und der gespeicherte Aufnahmecode dienen als Nachweis des Softwarestands;
-der konkrete Hardwareaufbau ist teilweise noch zu bestätigen.
+\textbf{Ziel und Messstrategie:} Aus EKG-Aufnahmen von Jannis werden Herzfrequenz,
+RR-Variabilität und der modellierte Energieverbrauch bei Belastung bestimmt.
+Ausgangsruhe, Tretphase und Erholung werden unter ihren tatsächlichen
+Messbedingungen verglichen; Zeitbasis und Filter werden vor der Kennwertbildung geprüft.
+Abbildung~\ref{fig:aufgabe1_messsystem} zeigt die Messkette.
+\textbf{Arbeitsfassung:} Einzelne Hardwareangaben sind noch zu bestätigen.
 \begin{figure}[H]\centering
 \includegraphics[width=\linewidth]{../ergebnisse/aufgabe1_messsystem.pdf}
-\caption{Messkette laut Anleitung und vorhandenem Sketch; offene Hardwareangaben sind markiert.}\label{fig:aufgabe1_messsystem}
+\caption[Messkette des EKG-Systems]{Messkette laut Anleitung und vorhandenem Sketch; offene Hardwareangaben sind markiert.}\label{fig:aufgabe1_messsystem}
 \end{figure}
 
 \textbf{Elektroden:} Die Messelektroden werden gemäß Anleitung am Manubrium und links
@@ -47,28 +57,29 @@ Das RedBoard Qwiic wurde bestätigt. Es verwendet eine CH340C-Brücke
 Die eingebundenen I$^2$C-Bibliotheken werden im Sketch nicht genutzt; die
 Sensorleitung ist analog und hat keinen digitalen Bustakt.
 
-\textbf{Aufgabe 2, tatsächliche Beobachtung:} Versuch nicht durchgefuehrt; keine eigenen Messbeobachtungen vorhanden..
-Technisch können Netzteilkopplung und unsymmetrische Elektrodenimpedanzen
-Netzstörungen im Differenzsignal erzeugen \cite{emi}. Gehäusekontakt verändert kapazitive
-Kopplung und Bezugspotential; je nach Aufbau kann die Störung zu- oder abnehmen.
-Eine konkrete Richtung wird ohne protokollierte Beobachtung nicht behauptet.
+\textbf{Aufgabe 2:} Bei angeschlossenem Netzteil war im dargestellten EKG-Signal Netzrauschen erkennbar. Beim Berühren des Laptopgehäuses mit beiden Händen zeigte sich keine eindeutig erkennbare Änderung der Störung.
+Netzteilkopplung kann Gleichtaktstörungen bei 50 Hz einbringen, die bei
+unsymmetrischen Elektrodenimpedanzen im Differenzsignal sichtbar werden \cite{emi}.
+Ein möglicher Effekt des Gehäusekontakts ist ein verändertes Bezugspotential
+mit geringerer Störeinkopplung. Eine solche Verringerung war bei uns jedoch
+nicht eindeutig erkennbar; sie bleibt eine theoretische Erklärung.
+\offen{Die Beobachtung im Akkubetrieb ist noch zu ergänzen.}
 \clearpage
 
 \section{EKG-Morphologie und Aufnahme (Aufgaben 3--5)}
 \begin{figure}[H]\centering
 \includegraphics[width=\linewidth]{../ergebnisse/aufgabe3_ekg_wellen.pdf}
-\caption{Jannis: vor Sport sitzend und nach Sport liegend. P, QRS und T exemplarisch in der Ausgangsmessung.}\label{fig:aufgabe3_ekg_wellen}
+\caption[EKG mit P-, QRS- und T-Markierungen]{Jannis: vor Sport sitzend und nach Sport liegend. P, QRS und T exemplarisch in der Ausgangsmessung.}\label{fig:aufgabe3_ekg_wellen}
 \end{figure}
 
-\textbf{Aufgabe 3:} Die P-Welle entspricht der Depolarisation der Vorhöfe,
+\textbf{Aufgabe 3:} Abbildung~\ref{fig:aufgabe3_ekg_wellen} zeigt die EKG-Morphologie.
+Die P-Welle entspricht der Depolarisation der Vorhöfe,
 der QRS-Komplex der Depolarisation der Kammern und die T-Welle deren
 Repolarisation. Die Vorhofrepolarisation wird meist vom QRS-Komplex überlagert.
 Diese elektrischen Vorgänge gehen der mechanischen Reaktion voraus bzw.
 begleiten sie; das EKG misst keine direkte Muskelkraft \cite{ekg}.
 P und T sind exemplarisch, der QRS-Bereich schematisch markiert.
-Beide Aufnahmen stammen von Jannis. Bedingungen: 10-min-Aufnahme vor dem Sport im Sitzen; 5-min-Aufnahme nach dem Sport im Liegen. Keine zwei unabhaengigen Ruhepersonen..
-Die Liegeaufnahme ist eine Erholungsmessung und wird nicht als zweite
-unabhängige Ruheperson mit der Klasse verglichen.
+Die zehnminütige Aufnahme erfolgte vor dem Sport im Sitzen; die fünfminütige Nachaufnahme nach dem Sport im Liegen. Die Nachaufnahme ist eine Erholungsmessung von Jannis.
 
 \textbf{Aufgabe 4:} \texttt{Lab2Code1.ino} liest A5 und setzt danach
 \texttt{micros()}. Es sendet Syncbyte \texttt{0xAA}, vier Byte Zeitstempel,
@@ -81,15 +92,15 @@ wird ein Byte verworfen und erneut synchronisiert. Die Baudrate muss zum Sketch
 passen; der gespeicherte Stand hat 1 MBaud statt der 500 kBaud aus der Anleitung.
 \begin{figure}[H]\centering
 \includegraphics[width=\linewidth]{../ergebnisse/aufgabe5_r_zacken.pdf}
-\caption{Fünf Sekunden Ruhe-EKG mit algorithmisch erkannten R-Zacken.}\label{fig:aufgabe5_r_zacken}
+\caption[Algorithmisch erkannte R-Zacken]{Fünf Sekunden Ruhe-EKG mit algorithmisch erkannten R-Zacken.}\label{fig:aufgabe5_r_zacken}
 \end{figure}
 
-\textbf{Aufgabe 5:} Im 10-min-EKG werden 746 R-Zacken erkannt: direkte
-\texttt{find\_peaks}-Suche mit Höhe/Prominenz 30 Counts relativ zur Baseline
-und mindestens 0,3 s Abstand. Die Schwellen 30 und 40 Counts liefern identische
-Peaks, 20 Counts einen zusätzlichen Kandidaten. Der Vergleich mit den drei
-vorgegebenen \texttt{Lab2Functions}-Schritten liefert 745 passende R-Zeitpunkte
-(alle innerhalb 30 ms); die dortige Intervallsuche lässt den letzten Schlag weg.
+\textbf{Aufgabe 5:} Abbildung~\ref{fig:aufgabe5_r_zacken} zeigt einen Ausschnitt der
+746 erkannten R-Zacken. Die direkte Peak-Suche nutzt 30 Counts Höhe/Prominenz
+über der Baseline und 0,3 s Mindestabstand. 30/40 Counts liefern gleiche Peaks,
+20 Counts einen zusätzlichen Kandidaten. Die drei \texttt{Lab2Functions}-Schritte
+liefern 745 Zeitpunkte, alle innerhalb 30 ms zum Hauptverfahren;
+die Intervallsuche lässt den letzten Schlag weg.
 \clearpage
 
 \section{Signalverarbeitung und Kennwerte (Aufgabe 6)}
@@ -104,22 +115,20 @@ Belastungsdatei & 358,3 & 1\,848\,160 & 5158,8\\\bottomrule
 Die Zeitstempel sind monoton (Abstände 192--204 $\mu$s). Für $N$ Messwerte
 mit erstem und letztem Zeitstempel $t_1,t_N$ in Sekunden gilt
 $f_\mathrm{eff}=(N-1)/(t_N-t_1)$ in Hz. Die Board-Zeitbasis ist nicht extern kalibriert.
-ADC-Werte bleiben Counts; ohne gesicherte Referenzspannung und Verstärkung
-werden keine Millivoltwerte behauptet.
+Mangels kalibrierter Verstärkung bleiben die Signalwerte ADC-Counts.
 \begin{figure}[H]\centering
 \includegraphics[width=\linewidth]{../ergebnisse/filtervergleich.pdf}
-\caption{Vergleich von Rohdaten und Tiefpassvarianten sowie Leistungsdichtespektrum.}\label{fig:filtervergleich}
+\caption[Vergleich der EKG-Filter]{Vergleich von Rohdaten und Tiefpassvarianten sowie Leistungsdichtespektrum.}\label{fig:filtervergleich}
 \end{figure}
 
-Verglichen werden Tiefpassgrenzen 30, 40 und 45 Hz. Verwendet wird ein
-Butterworth-Tiefpass vierter Ordnung bei 40 Hz, vorwärts/rückwärts angewendet.
-Er reduziert den deutlichen 50-Hz-Anteil bei gut sichtbarer EKG-Morphologie;
-30 Hz glättet stärker, 45 Hz lässt mehr hochfrequenten Anteil bestehen.
+Abbildung~\ref{fig:filtervergleich} vergleicht Filterwirkung und Spektrum.
+Der Butterworth-Tiefpass vierter Ordnung wird bei 40 Hz vorwärts/rückwärts
+angewendet. Er vermindert den 50-Hz-Anteil bei erhaltener EKG-Morphologie;
+30 Hz glättet stärker, 45 Hz lässt mehr hochfrequente Störung bestehen.
 Mit $f_s$ als Abtastrate in Hz und dimensionslosem $W_n$ gilt hier
 $W_n=2\cdot40/f_s\approx0{,}0155$; 0,08 würde 1000 Hz voraussetzen.
-Die zweite und die Belastungsaufnahme erhalten zusätzlich einen
-0,5-Hz-Hochpass zweiter Ordnung gegen Baselinewanderung.
-Für die HRV wird keine Herzfrequenzglättung verwendet.
+Nach- und Belastungsaufnahme erhalten zusätzlich einen 0,5-Hz-Hochpass
+zweiter Ordnung gegen Baselinewanderung. Die HRV verwendet ungeglättete RR-Abstände.
 
 Mit R-Zacken-Zeitpunkten $t_{R,i}$ und $RR_i=t_{R,i+1}-t_{R,i}$ in Sekunden gilt
 \begin{equation}
@@ -137,84 +146,82 @@ Aufnahme & $\overline{HR}$ (bpm) & SD(HR) (bpm) & SD(RR) (ms)\\\midrule
 Jannis, 10-min-Datei & 76,1 & 10,4 & 107,2\\
 Jannis, nach Sport liegend & 123,9 & 6,1 & 22,8\\\bottomrule
 \end{tabular}\end{table}
-Alle 745 Ausgangs-RR-Intervalle werden mit \texttt{ddof=0} verwendet. Ohne
+Alle 745 Ausgangs-RR-Intervalle werden mit \texttt{ddof=0} verwendet; ohne
 klinische Schlagklassifikation wird SD(RR) statt gesicherter SDNN angegeben.
-SD ist keine Unsicherheit des Mittelwerts. Berichtet wird auf eine Dezimalstelle;
-volle Rechenwerte und der zweistellige Klassenexport bleiben gespeichert.
+Berichtswerte sind gerundet, volle Rechenwerte und Klassenexport bleiben gespeichert.
 Wegen der nichtlinearen Kehrwertbildung unterscheiden sich
 $60/\overline{RR}=74,8$ und $\overline{60/RR}=76,1$ bpm.
-Die Nachaufnahme liefert keinen zweiten Ausgangsruhepuls.
+Die SD(RR)-Werte vor und nach Sport sind wegen unterschiedlicher Dauer,
+Körperhaltung und des Erholungstrends nur deskriptiv vergleichbar \cite{hrvstandard}.
 \clearpage
 
 \section{Klassenvergleich (Aufgabe 7)}
-Die Tabelle \emph{HeartRateData} wurde am 16.12.2026 heruntergeladen \cite{klasse}.
-Für die aktuelle Klasse werden alle 15 WS26-Zeilen (11 männlich, 4 weiblich)
-ausgewertet; die 31 WS25-Einträge bilden einen getrennten Zusatzvergleich im
-Notebook. Unterschiedliche Dezimaltrennzeichen werden vereinheitlicht, keine
-WS26-Zeile wird als Ausreißer entfernt. Der Eintrag
-\texttt{WS26\_Jannis\_B6} enthält bereits 76,1 bpm und 107,2 ms.
+Verwendet werden sämtliche 46 Einträge aus WS25 und WS26, Stand 16.12.2026
+\cite{klasse}: 27 männlich, 19 weiblich. Die 47 Tabellenzeilen enthalten
+eine Kopfzeile; es gibt keinen Semesterfilter und keine Ausreißerentfernung.
+Abbildungen~\ref{fig:aufgabe7_herzfrequenz} und~\ref{fig:aufgabe7_hrv} zeigen diesen
+freigegebenen Zwischenstand; endgültige Vollständigkeit wird nicht behauptet.
 \begin{figure}[H]\centering
 \includegraphics[width=\linewidth]{../ergebnisse/aufgabe7_herzfrequenz.pdf}
-\caption{Gruppe B6, WS26-Klassenstand: mittlere Herzfrequenz; gleiche Klassenränder je Geschlecht.}\label{fig:aufgabe7_herzfrequenz}
+\caption[Histogramm der mittleren Herzfrequenz]{Gruppe 6, alle 46 Einträge: mittlere Herzfrequenz; gleiche Klassenränder je Geschlecht.}\label{fig:aufgabe7_herzfrequenz}
 \end{figure}
 
 \begin{figure}[H]\centering
 \includegraphics[width=\linewidth]{../ergebnisse/aufgabe7_hrv.pdf}
-\caption{Gruppe B6, WS26-Klassenstand: HRV in Millisekunden; Jannis ist gestrichelt markiert.}\label{fig:aufgabe7_hrv}
+\caption[Histogramm der Herzfrequenzvariabilität]{Gruppe 6, alle 46 Einträge: HRV in Millisekunden; Jannis ist gestrichelt markiert.}\label{fig:aufgabe7_hrv}
 \end{figure}
 
 \textbf{7(a):} Die Verteilungen der Geschlechter überlappen bei beiden Kennzahlen.
-Die männlichen Einträge weisen in diesem Tabellenstand im Mittel 76,0 bpm
-gegenüber 70,3 bpm bei den weiblichen Einträgen auf; die mittlere HRV beträgt
-80,0 gegenüber 74,1 ms.
-Die geringe, ungleiche Gruppengröße erlaubt daraus keine allgemeine Aussage über
-einen Geschlechtereffekt.
-Unterschiede in Training, Atmung, Stress, Messzeitpunkt und Berechnung der HRV
-können einen Effekt verdecken oder vortäuschen.
+Die männlichen Einträge weisen in diesem Tabellenstand im Mittel 69,5 bpm
+gegenüber 64,9 bpm bei den weiblichen Einträgen auf; die mittlere HRV beträgt
+92,9 gegenüber 164,5 ms.
+Die HRV-Werte streuen von 0,79 bis 655,72 ms; hohe Werte beeinflussen
+besonders den Mittelwert, ohne ihre Ursache aus der Tabelle klären zu können.
+Ungleiche Gruppengrößen, zwei Jahrgänge und Unterschiede in Training,
+Messbedingungen oder HRV-Berechnung begrenzen Aussagen über Geschlechtereffekte.
 
-\textbf{7(b):} Jannis liegt mit 76,1 bpm nahe am Klassenmittel von 74,5 bpm
-(Median 72,4 bpm); 8 der 14 anderen Einträge liegen darunter.
-Seine HRV von 107,2 ms liegt oberhalb von Mittelwert 78,4 ms und Median
-80,0 ms; 12 der 14 anderen Einträge sind niedriger. Das ist eine relative
+\textbf{7(b):} Jannis liegt mit 76,1 bpm über dem Tabellenmittel von 67,6 bpm
+(Median 67,9 bpm); 34 der 45 anderen Einträge liegen darunter.
+Seine HRV von 107,2 ms liegt unter dem Mittelwert 122,5 ms, aber über dem Median
+86,2 ms; 28 der 45 anderen Einträge sind niedriger. Das ist eine relative
 Einordnung dieser Stichprobe und kein eigenständiger Fitnessnachweis.
 
-\textbf{7(c):} Die AHA nennt für die Ruhefrequenz der meisten Erwachsenen
-60--100 bpm und weist auf Einflüsse wie Training und Stress hin \cite{aha}.
-Der WS26-Bereich 54,5--100,2 bpm überschneidet sich damit weitgehend;
-eine klinische Referenzspanne ist jedoch keine Erwartungsverteilung einer Klasse.
-Jannis wurde vor dem Sport zehn Minuten im Sitzen gemessen: Das ist eine
-sitzende Ruheaufnahme, entspricht aber nicht der geforderten Liegeposition.
-Sie ist außerdem nicht mit einer standardisierten Morgenmessung gleichzusetzen;
-Koffein, Aufregung und vorherige Alltagsaktivität wurden nicht protokolliert.
-Die fünf Minuten im Liegen nach Sport sind eine Erholungsmessung, keine
-Ausgangsruhefrequenz.
+\textbf{7(c):} Die AHA nennt 60--100 bpm als übliche Erwachsenen-Ruhefrequenz
+\cite{aha}; die Klasse liegt bei 42,7--100,2 bpm.
+NHANES nennt ab 20 Jahren Mittelwerte von 71 bpm (männlich) und 74 bpm
+(weiblich) \cite{nhanes}, gegenüber 69,5 bzw. 64,9 bpm in unserer Klasse.
+Dieses umgekehrte Muster belegt keinen Populationseffekt; Alter,
+Jahrgänge und Messbedingungen unterscheiden sich.
+Jannis' sitzende Vormessung weicht von der geforderten Liegeruhe ab;
+Koffein und Aufregung sind nicht dokumentiert. Die Liegeaufnahme nach Sport
+zeigt Erholung, keinen Ausgangsruhepuls.
 \clearpage
 
 \section{Belastungsbeginn und Dynamik (Aufgaben 8--9)}
-Versuchsperson: Jannis Hammerer. Bestätigtes Protokoll: zwei Minuten nicht treten,
-danach drei Minuten konstante Drehzahl. Eine konstante mechanische Leistung
-in Watt ist nicht dokumentiert. Die Datei umfasst 358,25 s statt 600 s.
-Für die Pulsauswertung wird konservativ nur der Abschnitt bis 330 s verwendet;
-der nachfolgende Artefakt und Signalverlust sind auf der nächsten Seite belegt.
+Jannis Hammerer: zwei Minuten nicht treten, danach drei Minuten konstante
+Drehzahl; eine konstante Leistung in Watt ist nicht dokumentiert.
+Die Datei umfasst 358,3 statt 600 s, auswertbares EKG bis 330 s;
+danach folgen Artefakt und Signalverlust.
 \begin{figure}[H]\centering
 \includegraphics[width=\linewidth]{../ergebnisse/aufgabe8_herzfrequenz.pdf}
-\caption{Herzfrequenz über die verfügbare Belastungsdatei; Endabschnitt ohne verlässliche Pulserkennung.}\label{fig:aufgabe8_herzfrequenz}
+\caption[Herzfrequenz im gesamten Versuch]{Ergometer- und Liegeaufnahme getrennt dargestellt; Liegebeginn laut ungefährer Gruppenangabe ca. 10 s nach Belastungsende.}\label{fig:aufgabe8_herzfrequenz}
 \end{figure}
 
-\textbf{Aufgabe 8:} Grau: ungeglättete RR-Herzfrequenz; blau: auf 1 Hz
+\textbf{Aufgabe 8:} Abbildung~\ref{fig:aufgabe8_herzfrequenz}: Grau zeigt die
+ungeglättete RR-Herzfrequenz; blau ist auf 1 Hz
 interpoliert und mit Butterworth-Tiefpass zweiter Ordnung bei 0,1 Hz
 vorwärts/rückwärts geglättet. Außerhalb erkannter Schläge wird nicht extrapoliert.
 Die Schwellen 10/15/20 Counts ergeben 754/752/745 Peaks bis 330 s und zeigen
 die verbleibende Artefaktunsicherheit der Belastungskurve.
 \begin{figure}[H]\centering
 \includegraphics[width=\linewidth]{../ergebnisse/aufgabe9_herzfrequenz.pdf}
-\caption{Die ersten drei Minuten; Ereignismarker nur bei bestätigtem Startzeitpunkt.}\label{fig:aufgabe9_herzfrequenz}
+\caption[Herzfrequenz bei Belastungsbeginn]{Die ersten drei Minuten; Ereignismarker nur bei bestätigtem Startzeitpunkt.}\label{fig:aufgabe9_herzfrequenz}
 \end{figure}
 
-\textbf{9(a):} Der bestätigte Beginn bei 120 s ist als Ereignis markiert.
+\textbf{9(a):} Abbildung~\ref{fig:aufgabe9_herzfrequenz} markiert den Beginn bei 120 s.
 
-\textbf{9(b):} Die ersten etwa zwei Minuten liegen überwiegend um 90 bpm;
-anschließend steigt die Herzfrequenz deutlich und nähert sich 180 bpm.
+\textbf{9(b):} Die ersten 120 s ergeben ein Ergometer-Ausgangsmittel von 89,3 bpm.
+Anschließend steigt die Herzfrequenz deutlich und nähert sich 180 bpm.
 Der bestätigte Beginn bei 120 s fällt ungefähr mit diesem Anstieg zusammen;
 eine exakte Latenz wird aus dem geglätteten Signal nicht bestimmt.
 Antizipatorische Aktivierung kann einen Anstieg vor dem Treten verursachen;
@@ -225,27 +232,27 @@ deshalb nicht allein zur Bestimmung einer exakten Latenz.
 \textbf{9(c):} Das Herzzeitvolumen $CO=HR\cdot SV$ (Liter/min) ist das Produkt
 aus Herzfrequenz $HR$ (Schläge/min) und Schlagvolumen $SV$ (Liter/Schlag).
 Zentraler Antrieb, autonome Regulation und Muskelpumpe können es schon bei
-Belastungsbeginn rasch erhöhen, aber nicht sofort in einen neuen stationären
-Zustand versetzen \cite{co}.
-Eine grundsätzlich fehlende direkte Reaktion zu behaupten wäre zu pauschal;
-aus EKG allein sind $SV$ und damit $CO$ nicht bestimmbar.
+Belastungsbeginn rasch erhöhen \cite{co}.
+Die Muskelaktivierung allein setzt den Blutfluss jedoch nicht augenblicklich
+auf einen neuen stationären Wert: Frequenz, Schlagvolumen und Rückstrom passen
+sich dynamisch an; aus EKG allein sind $SV$ und damit $CO$ nicht bestimmbar.
 \clearpage
 
 \section{Belastungsende und Erholung (Aufgabe 10)}
 \textbf{10(a):} Bestätigtes Ende des Tretens: 300 s.
-Die separat gestartete Datei \texttt{5min\_ruhe.csv} wurde laut Versuchsangabe
-nach dem Sport im Liegen aufgenommen. Gezeigt werden ihre ersten vier Minuten.
-Der zeitliche Abstand zum Belastungsende ist noch unbekannt; Aufnahmebeginn und
-Belastungsstopp werden daher nicht gleichgesetzt. Der geforderte Ausschnitt von
-einer Minute vor bis drei Minuten nach dem Stopp bleibt zeitlich unvollständig.
+Die separate Liegeaufnahme \texttt{5min\_ruhe.csv} begann laut ungefährer
+Gruppenangabe etwa 10 s nach dem Stopp, also bei ca. 310 s auf der gemeinsamen
+Protokollzeitachse. Die Dateien werden als getrennte Kurven dargestellt:
+Es gibt keine gemeinsame Geräteuhr; die ca. 20 s überlappenden Verläufe passen
+nicht deckungsgleich zusammen (Abb.~\ref{fig:aufgabe10_herzfrequenz}).
 \begin{figure}[H]\centering
 \includegraphics[width=\linewidth]{../ergebnisse/aufgabe10_herzfrequenz.pdf}
-\caption{Geforderter Bereich 240--480 s mit Stoppmarker bei 300 s. Nicht auswertbare bzw. fehlende Abschnitte bleiben ohne Kurve.}\label{fig:aufgabe10_herzfrequenz}
+\caption[Herzfrequenz um das Belastungsende]{Bereich 240--480 s mit Stopp bei 300 s. Blau: Ergometerdatei; grün: Liegeaufnahme, ungefähr ab 310 s zugeordnet. Keine künstliche Verbindung.}\label{fig:aufgabe10_herzfrequenz}
 \end{figure}
 
 \begin{figure}[H]\centering
 \includegraphics[width=\linewidth]{../ergebnisse/aufgabe10_erholung.pdf}
-\caption{Separate Liegeaufnahme nach Sport. Zeitachse ab ihrem Beginn; unbekannter Abstand zum Belastungsstopp.}\label{fig:aufgabe10_erholung}
+\caption[Herzfrequenzerholung im Liegen]{Liegeaufnahme auf der Zeitachse seit Belastungsende; Beginn nach geschätzten 10 s.}\label{fig:aufgabe10_erholung}
 \end{figure}
 
 Ab etwa 331 s tritt ein starker Ausschlag auf; anschließend fehlen die typischen
@@ -254,13 +261,13 @@ darf weder zu null bpm noch zu einer künstlichen Erholungskurve umgerechnet wer
 Die Ursache (z.B. gelöster Kontakt oder Messende) ist aus den Daten allein nicht
 eindeutig nachweisbar.
 
-\textbf{10(b):} In der separaten Liegeaufnahme sinkt die mittlere Herzfrequenz
+\textbf{10(b):} In der Liegeaufnahme (Abb.~\ref{fig:aufgabe10_erholung}) sinkt die Herzfrequenz
 von 135,7 bpm in den ersten 30 s auf 118,7 bpm in den letzten 30 s.
-Eine Rückkehr zum vor dem Sport gemessenen Mittel von 76,1 bpm wird während
-dieser Aufnahme nicht erreicht; selbst der kleinste RR-Frequenzwert beträgt
+Weder der Ergometer-Ausgangswert von 89,3 bpm noch das separate
+Vormessmittel von 76,1 bpm wird erreicht; der kleinste RR-Frequenzwert beträgt
 114,7 bpm. Eine Zeit bis zur vollständigen Erholung kann daher nicht angegeben
-werden. Auch die Dauer seit dem tatsächlichen Belastungsstopp ist ohne Angabe
-der Pause vor Aufnahmebeginn offen. Sitzender Ausgangswert und liegende
+werden. Mit der geschätzten Pause reicht die Nachaufnahme bis etwa 309 s
+nach dem Stopp, ohne beobachtete Rückkehr. Sitzender Ausgangswert und liegende
 Nachmessung haben unterschiedliche Haltungsbedingungen.
 
 \textbf{10(c):} Ausdauertrainierte Personen zeigen häufig eine schnellere frühe
@@ -272,7 +279,7 @@ Aktivierung können eine längere Erholungsphase mitprägen.
 \clearpage
 
 \section{Energieverbrauch (Aufgaben 11--12)}
-\textbf{Aufgabe 11:} Implementiert ist das geschlechtsspezifische HR-Modell von
+\textbf{Aufgabe 11:} Die Kurve in Abbildung~\ref{fig:aufgabe11_energie} nutzt das HR-Modell von
 Hiilloskorpi et al. \cite{hiilloskorpi}. Für Männer, Körpermasse $m$ in kg
 und Herzfrequenz $h$ in bpm, liefern $e_\mathrm{niedrig}$ und $e_\mathrm{hoch}$
 die geschätzte metabolische Energierate in kcal/min:
@@ -287,32 +294,35 @@ Für 120--300 s wird die hohe, sonst die niedrige Intensität angesetzt:
 eine Protokollannahme, keine gemessene MET-Klassifikation.
 \begin{figure}[H]\centering
 \includegraphics[width=\linewidth]{../ergebnisse/aufgabe11_energie.pdf}
-\caption{Persönliche Modellschätzung für den auswertbaren Abschnitt mit bestätigter Tretphase 120--300 s; keine direkte Kalorimetrie.}\label{fig:aufgabe11_energie}
+\caption[Geschätzter metabolischer Energieverbrauch]{Persönliche Modellschätzung für den auswertbaren Abschnitt mit bestätigter Tretphase 120--300 s; keine direkte Kalorimetrie.}\label{fig:aufgabe11_energie}
 \end{figure}
 
-Für den auswertbaren Abschnitt von 1 bis 329 s ergibt sich eine Modellenergie von rund 61 kcal. Die fehlenden Enddaten werden nicht ergänzt.
+Die zugeordneten Aufnahmesegmente liefern insgesamt rund 96 kcal. Bei Ergometer-Vorrang in der Überlappung wären es 98 kcal; dies zeigt den Einfluss der Quellenwahl, kein statistisches Unsicherheitsintervall.
 Der Anstieg passt zur höheren Stoffwechselanforderung beim Treten.
-Sprünge bei 120 und 300 s sind teilweise modellbedingt; sie belegen keinen
-augenblicklichen physiologischen Wechsel. Signalqualität und Modellwahl begrenzen die Interpretation.
+Sprünge bei 120 und 300 s sind teilweise modellbedingt, der Quellwechsel bei
+ca. 310 s ist zusätzlich nur ungefähr zugeordnet. Daraus wird kein augenblicklicher
+physiologischer Wechsel abgeleitet.
 
 \textbf{Aufgabe 12:} Numerische Trapezregel über die Zeit in Minuten:
-\begin{equation}E_\mathrm{kcal}=\int e(t)\,\mathrm{d}t_\mathrm{min},\qquad
+\begin{equation}E_\mathrm{kcal}=\sum_j\int_{\mathrm{Segment}\,j} e(t)\,\mathrm{d}t_\mathrm{min},\qquad
 E_\mathrm{J}=4184E_\mathrm{kcal},\quad E_\mathrm{cal}=1000E_\mathrm{kcal}.
 \end{equation}
-Hier ist $e(t)$ die Rate in kcal/min, $t_\mathrm{min}$ die Zeit in Minuten;
+Hier ist $j$ das Quellensegment, $e(t)$ die Rate in kcal/min und
+$t_\mathrm{min}$ die Zeit in Minuten;
 $E_\mathrm{kcal},E_\mathrm{J},E_\mathrm{cal}$ sind die Energiezahlenwerte in
 kcal, Joule und kleinen Kalorien. Gerundet wird erst zur Darstellung;
 die Modellunsicherheit ist größer als die letzte Rechenstelle.
-Die Integration wird ausschließlich über den auswertbaren Abschnitt vorgenommen;
-der vollständige Zehn-Minuten-Versuch ist mit dieser Datei nicht quantifiziert.
-\begin{table}[H]\centering\caption{Modellenergie und Äquivalente nur für den ausgewerteten Abschnitt 1--329 s.}\label{tab:energie}\begin{tabular}{llr}\toprule Größe & Einheit & Wert\\\midrule
-Energie & kcal & 61\\
-Energie & cal & $6,1\times10^{4}$\\
-Energie & J & $2,5\times10^{5}$\\
-Ritter-Sport-Tafeln (100 g) & 1 & 0,11\\
-Bier-Portionen (0,5 l) & 1 & 0,30\\
+Bis 310 s werden die Ergometerdaten, danach die Liegedaten bevorzugt.
+Die getrennte Integration zählt die Überlappung nicht doppelt und ergänzt keine
+fehlenden Randwerte; die Summe bleibt eine Modellschätzung aus den erfassten Segmenten.
+\begin{table}[H]\centering\caption{Modellenergie der zugeordneten Aufnahmesegmente ohne Doppelzählung.}\label{tab:energie}\begin{tabular}{llr}\toprule Größe & Einheit & Wert\\\midrule
+Energie & kcal & 96\\
+Energie & cal & $9,6\times10^{4}$\\
+Energie & J & $4,0\times10^{5}$\\
+Ritter-Sport-Tafeln (100 g) & 1 & 0,18\\
+Bier-Portionen (0,5 l) & 1 & 0,48\\
 \bottomrule\end{tabular}\end{table}
-Anteil am angegebenen Tagesbedarf von 2500--3000 kcal: 2,0--2,4\,\%. Referenz: ausdrückliche Nutzerschätzung, kein gemessener Tagesverbrauch.
+Anteil am angegebenen Tagesbedarf von 2500--3000 kcal: 3,2--3,8\,\%. Referenz: ausdrückliche Nutzerschätzung, kein gemessener Tagesverbrauch.
 Referenzen: Ritter Sport Alpenmilch 100 g, 547 kcal \cite{ritter};
 Bitburger Premium Pils, 40 kcal/100 ml bzw. 200 kcal/0,5 l \cite{bier}.
 Die dimensionslosen Äquivalente sind $n_\mathrm{Tafeln}=E_\mathrm{kcal}/547$
@@ -329,19 +339,19 @@ Tagesbedarfsspanne 2500--3000 kcal dient als Referenz für den Prozentanteil;
 \texttt{MainCode2.ipynb} bearbeitet die Aufgaben der Reihe nach und wurde vollständig
 ausgeführt. Die ZIP enthält alle Rohdaten, Bibliotheken, Ergebnisse und eigenständigen
 LaTeX-Quellen; SHA-256-Prüfsummen sichern die unveränderten Rohdaten.
-\textbf{Noch offen:} EKG-Sensormodell, A0/A5, Pause vor der Liegeaufnahme und
-Originalpaper-Abgleich. Der Akku-/Netzteilversuch wurde nicht durchgeführt.
+\textbf{Noch offen:} EKG-Sensormodell, A0/A5, Originalpaper-Abgleich und
+die genaue Beobachtung ohne Ladekabel; die 10-s-Zeitzuordnung bleibt ungefähr.
 Codefunktionalität ersetzt keine fehlende Messung; der ZIP-Stand bleibt als
 Arbeitsfassung gekennzeichnet. Die Grenze von zehn Seiten einschließlich Deckblatt wird geprüft.
 
 \begingroup\small
 \begin{thebibliography}{99}
+\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}\setlength{\parskip}{0pt}
 \bibitem{klasse} HeartRateData, gemeinsamer Tabellenstand vom 16.12.2026.
 \url{https://docs.google.com/spreadsheets/d/1IZlOrsPcqqN9A8LrEouLDmAJqMR-j0uEoi3fHgGO_qM/edit} (abgerufen am 16.12.2026).
 \bibitem{ekg} NCBI Bookshelf, \emph{Electrocardiography}, Clinical Methods,
 Kapitel 33. \url{https://www.ncbi.nlm.nih.gov/books/NBK354/} (abgerufen am 16.12.2026).
-\bibitem{aha} American Heart Association, \emph{Target Heart Rates Chart},
-abgerufen 16.12.2026.
+\bibitem{aha} American Heart Association, \emph{Target Heart Rates Chart}.
 \url{https://www.heart.org/en/healthy-living/exercise-and-physical-activity/fitness-basics/target-heart-rates} (abgerufen am 16.12.2026).
 \bibitem{co} \emph{Analysis of Cardiac Output Control in Response to Challenges},
 NCBI Bookshelf. \url{https://www.ncbi.nlm.nih.gov/books/NBK54474/} (abgerufen am 16.12.2026).
@@ -363,15 +373,19 @@ energy expenditure in healthy individuals}, Am. J. Clin. Nutr. 51, 241--247,
 \bibitem{ritter} Produktspezifikation Ritter Sport Alpenmilch, 100 g,
 Stand 10/2025: 547 kcal.
 \url{https://www.promostore.de/media/Produktinformationen/150/Produktspezifikation_RitterSPORT_Alpenmilch_100g.pdf} (abgerufen am 16.12.2026).
-\bibitem{bier} Bitburger, \emph{Premium Pils}, Herstellerangaben,
-abgerufen 16.12.2026: 40 kcal/100 ml.
+\bibitem{bier} Bitburger, \emph{Premium Pils}, Herstellerangaben: 40 kcal/100 ml.
 \url{https://www.bitburger-international.com/de/unsere-marken/bitburger/unsere-produkte/bitburger-premium-pils} (abgerufen am 16.12.2026).
 \bibitem{redboard} SparkFun, \emph{RedBoard Qwiic Hookup Guide}.
 \url{https://learn.sparkfun.com/tutorials/redboard-qwiic-hookup-guide/all} (abgerufen am 16.12.2026).
-\bibitem{emi} Analog Devices, \emph{Gettin' In Tune with the EMI Filter},
-technischer Fachbeitrag über Gleichtakt-/Differenzstörungen in EKG-Eingangsstufen.
+\bibitem{emi} Analog Devices, \emph{Gettin' In Tune with the EMI Filter}.
 \url{https://www.analog.com/en/resources/technical-articles/gettin-in-tune-emi-filter.html} (abgerufen am 16.12.2026).
+\bibitem{hrvstandard} Laborde et al., \emph{Heart Rate Variability and Cardiac
+Vagal Tone in Psychophysiological Research}, Front. Psychol. 8:213, 2017.
+\url{https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2017.00213/full} (abgerufen am 16.12.2026).
+\bibitem{nhanes} Ostchega et al., \emph{Resting Pulse Rate Reference Data for
+Children, Adolescents, and Adults: United States, 1999--2008},
+National Health Statistics Reports 41, 2011.
+\url{https://pubmed.ncbi.nlm.nih.gov/21905522/} (abgerufen am 16.12.2026).
 \end{thebibliography}\endgroup
-\textbf{Hilfsmittel:} KI-Unterstützung bei Programmierung und Textentwurf;
-Messzuordnung, Beobachtungen und Endfreigabe verbleiben bei der Laborgruppe.
+\textbf{Hilfsmittel:} KI-Unterstützung bei Code und Text; Endfreigabe durch die Gruppe.
 \end{document}

@@ -5,7 +5,9 @@ Abrufdatum der Webquellen und Klassentabelle: 16.12.2026.
 - Aufgabenstellung: die vom Nutzer im Gespräch bereitgestellten Lab2-Aufgaben
   und Messanweisungen; kein Ersatz durch ein anderes Laborprotokoll.
 - Klassentabelle: https://docs.google.com/spreadsheets/d/1IZlOrsPcqqN9A8LrEouLDmAJqMR-j0uEoi3fHgGO_qM/edit
-  Export nach `daten/HeartRateData.csv`. WS26: 15 Einträge, WS25: 31.
+  Erneuter Export nach `daten/HeartRateData.csv`: 46 Datensätze,
+  47 Zeilen einschließlich Kopfzeile (WS26: 15, WS25: 31).
+  Nach aktueller Gruppenentscheidung werden alle Datensätze gemeinsam ausgewertet.
   Keine Schreiboperation an der Tabelle vorgenommen; Jannis war bereits eingetragen.
 - EKG-Wellen: https://www.ncbi.nlm.nih.gov/books/NBK354/
 - Ruhefrequenz und Messbedingungen:
@@ -14,6 +16,14 @@ Abrufdatum der Webquellen und Klassentabelle: 16.12.2026.
   https://www.ncbi.nlm.nih.gov/books/NBK54474/
 - Parasympathische Reaktivierung und Erholung:
   https://pubmed.ncbi.nlm.nih.gov/23912805/
+- Vergleichbare Dauer und Stationarität bei HRV-Vergleichen:
+  Laborde et al., Front. Psychol. 8:213, 2017.
+  https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2017.00213/full
+- Quantitativer Literaturvergleich der Ruhefrequenz: Ostchega et al.,
+  National Health Statistics Reports 41, 2011, NHANES 1999–2008.
+  Erwachsene ab 20 Jahren: mittlere Ruhefrequenz männlich 71 bpm, weiblich 74 bpm.
+  Die Alters-/Populationseigenschaften sind nicht mit der Laborgruppe gleichzusetzen.
+  https://pubmed.ncbi.nlm.nih.gov/21905522/
 - Hiilloskorpi et al., 2003, DOI 10.1055/s-2003-40701:
   https://pubmed.ncbi.nlm.nih.gov/12868043/
   Originalabstract geprüft. Volltextabruf beim Verlag lieferte eine HTML-Seite

@@ -1,23 +1,32 @@
 {
-  "status": "nur_auswertbarer_abschnitt",
+  "status": "zugeordnete_aufnahmesegmente",
   "beginn_s": 1.0,
-  "ende_s": 329.0,
-  "dauer_s": 328.0,
-  "kcal": 60.77547195414409,
-  "cal": 60775.471954144086,
-  "joule": 254284.57465613887,
-  "ritter_sport_100g_tafeln": 0.11110689571141515,
-  "bier_0_5l": 0.30387735977072045,
-  "originalpaper_geprueft": false,
+  "ende_s": 608.0,
+  "dauer_integrierte_segmente_s": 606.0,
+  "aufnahmeende_protokoll_ca_s": 608.5809999999999,
+  "uebergangsluecke_s": 1.0,
+  "liegebeginn_protokoll_ca_s": 310.0,
+  "pause_geschaetzt_s": 10,
+  "ueberlappung_rohzeitachsen_ca_s": 19.99994399999997,
+  "regel": "Liegeaufnahme hat ab ca. 310 s Vorrang; getrennte Integration ohne Überlappung und ohne Extrapolation.",
+  "kcal": 95.95656070720534,
+  "cal": 95956.56070720534,
+  "joule": 401482.24999894714,
+  "ritter_sport_100g_tafeln": 0.17542332853236808,
+  "bier_0_5l": 0.4797828035360267,
+  "ergometer_urspruengliche_teilenergie_kcal": 60.77547195414409,
+  "alternativ_ergometer_vorrang_kcal": 97.8855887165897,
+  "abweichung_quellenvorrang_kcal": 1.9290280093843535,
   "vollstaendiges_experiment": false,
+  "originalpaper_geprueft": false,
+  "hinweis": "Gesamtschätzung der auswertbaren erfassten Segmente; ungefähre Synchronisation, kleine Randlücken und Haltungswechsel bleiben.",
   "ruheenergie_mifflin_kcal_tag": 1857.5,
-  "grundumsatz_nutzer_schaetzung": 1700,
   "tagesbedarf_nutzer_kcal": [
     2500,
     3000
   ],
   "anteil_tagesbedarf_nutzer_prozent": [
-    2.0258490651381362,
-    2.4310188781657636
+    3.198552023573511,
+    3.8382624282882136
   ]
 }

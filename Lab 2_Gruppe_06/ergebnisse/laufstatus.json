@@ -13,11 +13,11 @@
   ],
   "offene_versuchsangaben": [
     "pal",
-    "pause_vor_liegeaufnahme_s",
     "sensor",
-    "analogpin_bestaetigt"
+    "analogpin_bestaetigt",
+    "beobachtung_ohne_ladekabel"
   ],
-  "energie_status": "nur_auswertbarer_abschnitt",
+  "energie_status": "zugeordnete_aufnahmesegmente",
   "python": "3.14.0 (tags/v3.14.0:ebf955d, Oct  7 2025, 10:15:03) [MSC v.1944 64 bit (AMD64)]",
   "numpy": "2.5.5",
   "pandas": "3.1.1"
